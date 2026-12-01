@@ -6,6 +6,7 @@
 #define ZMK_POINTING_DEFAULT_MOVE_VAL 1200
 #define ZMK_POINTING_DEFAULT_SCRL_VAL 20
 #include <dt-bindings/zmk/pointing.h>
+#include <dt-bindings/zmk/bt.h>
 
 #define BASE       0
 #define GAMEL      1
@@ -35,6 +36,18 @@
       flavor = "balanced";
       bindings = <&mo>, <&kp>;
     };
+
+    // Bluetooth keys fire only on a double tap. A single tap does nothing, so a
+    // fast roll out of Space (nav layer) can no longer switch or clear a profile
+    // by accident (see 6e7fcef). Each profile bonds one host: profile 0 = PC A,
+    // profile 1 = PC B, ... Switching hosts is a profile switch, no reset.
+    bt0: bt0 { compatible = "zmk,behavior-tap-dance"; #binding-cells = <0>; bindings = <&none>, <&bt BT_SEL 0>; };
+    bt1: bt1 { compatible = "zmk,behavior-tap-dance"; #binding-cells = <0>; bindings = <&none>, <&bt BT_SEL 1>; };
+    bt2: bt2 { compatible = "zmk,behavior-tap-dance"; #binding-cells = <0>; bindings = <&none>, <&bt BT_SEL 2>; };
+    bt3: bt3 { compatible = "zmk,behavior-tap-dance"; #binding-cells = <0>; bindings = <&none>, <&bt BT_SEL 3>; };
+    bt4: bt4 { compatible = "zmk,behavior-tap-dance"; #binding-cells = <0>; bindings = <&none>, <&bt BT_SEL 4>; };
+    // Forgets the active profile's host only; the host must "Remove device" too.
+    btclr: btclr { compatible = "zmk,behavior-tap-dance"; #binding-cells = <0>; bindings = <&none>, <&bt BT_CLR>; };
   };
 
   combos {
@@ -91,8 +104,8 @@
 
     nav_layer {
       bindings = <
-        &none       &none       &none      &none      &none           &kp CAPS     &kp K_UNDO   &kp K_CUT    &kp K_COPY  &kp K_PASTE
-        &none       &none       &none      &none      &none           &kp K_AGAIN  &kp LEFT     &kp DOWN     &kp UP      &kp RIGHT
+        &btclr      &none       &none      &none      &none           &kp CAPS     &kp K_UNDO   &kp K_CUT    &kp K_COPY  &kp K_PASTE
+        &bt0        &bt1        &bt2       &bt3       &bt4            &kp K_AGAIN  &kp LEFT     &kp DOWN     &kp UP      &kp RIGHT
         &kp LCTRL   &kp LSHFT   &kp LALT   &kp LGUI   &kp RALT        &kp INS      &kp HOME     &kp PGDN     &kp PGUP    &kp END
                                 &none      &none                      &kp RET      &kp BSPC
       >;
